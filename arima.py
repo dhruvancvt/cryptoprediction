@@ -63,20 +63,21 @@ def load_data(file_path):
         raise
 
 
-def plot_price_trend(df, save_path=None):
+def plot_price_trend(df, coin_name='Cryptocurrency', save_path=None):
     """
-    Plot Bitcoin price trend over time.
+    Plot cryptocurrency price trend over time.
 
     Args:
         df (pd.DataFrame): DataFrame with price data
+        coin_name (str): Name of the cryptocurrency
         save_path (str, optional): Path to save the plot
     """
     try:
         plt.figure(figsize=(12, 6))
         sns.lineplot(x=df.index, y=df['price'], marker='o', linestyle='-')
         plt.xlabel('Date')
-        plt.ylabel('Bitcoin Price (USD)')
-        plt.title('Bitcoin Price Over Time')
+        plt.ylabel(f'{coin_name} Price (USD)')
+        plt.title(f'{coin_name} Price Over Time')
         plt.xticks(rotation=45)
         plt.grid()
         plt.tight_layout()
@@ -224,7 +225,7 @@ def evaluate_model(actual, predicted):
     return metrics
 
 
-def plot_forecast(df, forecast_index, forecast_values, test_data=None, save_path=None):
+def plot_forecast(df, forecast_index, forecast_values, coin_name='Cryptocurrency', test_data=None, save_path=None):
     """
     Plot actual vs forecasted values.
 
@@ -232,6 +233,7 @@ def plot_forecast(df, forecast_index, forecast_values, test_data=None, save_path
         df (pd.DataFrame): Historical data
         forecast_index (pd.DatetimeIndex): Forecast dates
         forecast_values (pd.Series): Forecasted values
+        coin_name (str): Name of the cryptocurrency
         test_data (pd.Series, optional): Test data for validation
         save_path (str, optional): Path to save the plot
     """
@@ -269,8 +271,8 @@ def plot_forecast(df, forecast_index, forecast_values, test_data=None, save_path
         )
 
         plt.xlabel('Date')
-        plt.ylabel('Bitcoin Price (USD)')
-        plt.title('Bitcoin Price Forecast (ARIMA Model)')
+        plt.ylabel(f'{coin_name} Price (USD)')
+        plt.title(f'{coin_name} Price Forecast (ARIMA Model)')
         plt.xticks(rotation=45)
         plt.grid()
         plt.legend()
@@ -331,7 +333,13 @@ def main():
         '--data',
         type=str,
         default='bitcoin_historical_data.csv',
-        help='Path to CSV file with Bitcoin historical data'
+        help='Path to CSV file with cryptocurrency historical data'
+    )
+    parser.add_argument(
+        '--coin-name',
+        type=str,
+        default='Cryptocurrency',
+        help='Name of the cryptocurrency for plot titles (default: Cryptocurrency)'
     )
     parser.add_argument(
         '--forecast-days',
@@ -381,7 +389,7 @@ def main():
             save_path = Path(args.save_plots) / 'price_trend.png'
 
         if not args.no_plot:
-            plot_price_trend(df, save_path)
+            plot_price_trend(df, args.coin_name, save_path)
 
         # Check stationarity
         df = prepare_data(df)
@@ -415,6 +423,7 @@ def main():
                     train_df,
                     forecast_index,
                     forecast_values,
+                    args.coin_name,
                     test_df['price'],
                     save_path
                 )
@@ -434,7 +443,7 @@ def main():
             save_path = None
             if args.save_plots:
                 save_path = Path(args.save_plots) / 'future_forecast.png'
-            plot_forecast(df, forecast_index, forecast_values, save_path=save_path)
+            plot_forecast(df, forecast_index, forecast_values, args.coin_name, save_path=save_path)
 
         # Print model summary
         logger.info("\n=== Model Summary ===")

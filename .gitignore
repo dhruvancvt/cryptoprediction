@@ -1,3 +1,12 @@
 api key
 scraper.py
 *.csv
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg-info/
+dist/
+build/

@@ -286,13 +286,14 @@ def plot_forecast(df, forecast_index, forecast_values, test_data=None, save_path
         logger.error(f"Error plotting forecast: {str(e)}")
 
 
-def forecast_future(model_result, steps=7):
+def forecast_future(model_result, steps=7, last_date=None):
     """
     Generate future price forecasts.
 
     Args:
         model_result: Fitted SARIMAX model result
         steps (int): Number of steps to forecast
+        last_date: Last date from the training data
 
     Returns:
         tuple: (forecast_index, forecast_values)
@@ -301,8 +302,14 @@ def forecast_future(model_result, steps=7):
         logger.info(f"Generating {steps}-day forecast...")
         forecast = model_result.get_forecast(steps=steps)
 
-        # Get last date from the model
-        last_date = model_result.data.dates[-1]
+        # Get last date from the model or use provided last_date
+        if last_date is None:
+            if hasattr(model_result.data, 'dates') and model_result.data.dates is not None:
+                last_date = model_result.data.dates[-1]
+            else:
+                # If dates are not available, use today's date
+                last_date = pd.Timestamp.now()
+        
         forecast_index = pd.date_range(
             start=last_date,
             periods=steps + 1,
@@ -426,7 +433,8 @@ def main():
         # Generate future forecast
         forecast_index, forecast_values = forecast_future(
             final_model,
-            steps=args.forecast_days
+            steps=args.forecast_days,
+            last_date=df.index[-1]
         )
 
         # Plot final forecast
